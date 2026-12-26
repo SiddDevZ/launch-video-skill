@@ -1,22 +1,22 @@
-# hold still
+# launch video
 
-A skill for Claude Code (and other agents that read skills) that makes a 7 second logo film for your product. Your logo sits dead centre and never moves. Everything around it hard-cuts, one dry tick per cut, and it ends on your name.
+A skill for Claude Code (and other agents that read skills) that makes a 7 second launch video for your product. Your logo sits dead centre and never moves. Everything around it hard-cuts, one dry tick per cut, and it ends on your name.
 
 It asks about your brand and your taste first, draws things from your world, and deals a different film every time.
 
 ## Install
 
 ```bash
-npx skills add SiddDevZ/hold-still
+npx skills add SiddDevZ/launch-video-skill
 ```
 
-Or copy `skills/hold-still` into `~/.claude/skills/`.
+Or copy `skills/launch-video` into `~/.claude/skills/`.
 
 You need Node 20 or newer, Google Chrome and ffmpeg. The agent installs one small package (`playwright-core`) the first time.
 
 ## Use
 
-> make a hold still film for my product, here's the site and the logo
+> make a launch video for my product, here's the site and the logo
 
 It will ask a few questions in one go, build a set of pictures and scenes that are only yours, show you two or three different deals, and render the one you pick to mp4 with sound.
 
@@ -40,7 +40,7 @@ After that, just talk: "shot 7 is boring", "less busy at the start", "another on
 ## By hand
 
 ```bash
-node skills/hold-still/scripts/film.mjs
+node skills/launch-video/scripts/film.mjs
 ```
 
 prints every command.

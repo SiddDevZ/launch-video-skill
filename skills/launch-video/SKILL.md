@@ -1,9 +1,9 @@
 ---
-name: hold-still
-description: Makes a short logo film (about 7 seconds) for any product or brand, where the logo sits dead centre and never moves while the whole world hard-cuts around it, one dry tick per cut, ending on the name. Use it whenever someone wants a logo film, brand video, logo reveal, intro or outro, launch teaser, a video for X, Instagram or a landing page hero, or says things like "make a video where my logo stays still and everything changes", "the fast cut logo video", "a hype video for my product", "animate my logo", or shares a clip of that style and wants one for their own brand. It interviews them about their brand and taste first, deals a different film every time, and renders an mp4 with sound. Not for captions, talking heads, screen recordings or long explainers.
+name: launch-video
+description: Makes a short launch video (about 7 seconds) for any product or brand, where the logo sits dead centre and never moves while the whole world hard-cuts around it, one dry tick per cut, ending on the name. Use it whenever someone wants a launch video, product teaser, logo film, brand video, logo reveal, intro or outro, a video for X, Instagram or a landing page hero, or says things like "make a video where my logo stays still and everything changes", "the fast cut logo video", "a hype video for my product", "animate my logo", or shares a clip of that style and wants one for their own brand. It interviews them about their brand and taste first, deals a different film every time, and renders an mp4 with sound. Not for captions, talking heads, screen recordings or long explainers.
 ---
 
-# hold still
+# launch video
 
 One mark, dead centre, one size, never moving. Around it, twenty-odd worlds, each cut in hard: a sky, a record, a street map, a wall of type, their own app, a thing off their own shelf. Every cut has one small dry sound. At the end the noise stops, and the name arrives.
 

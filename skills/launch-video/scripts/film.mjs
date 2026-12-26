@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// hold still: node film.mjs <command> <project folder>
+// launch video: node film.mjs <command> <project folder>
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import os from 'node:os'; import { spawn, execSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
 import { deal, swap, loadOwn, has, FORMATS } from './deal.mjs'; import { ticks } from './sound.mjs'; import { SCENES } from '../engine/core.js'; import * as C from '../engine/color.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENGINE = path.join(HERE, '../engine'), [cmd, dirArg, ...rest] = process.argv.slice(2), dir = path.resolve(dirArg ?? '.'), opt = {}, pos = [];
