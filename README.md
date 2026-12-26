@@ -1,0 +1,48 @@
+# hold still
+
+A skill for Claude Code (and other agents that read skills) that makes a 7 second logo film for your product. Your logo sits dead centre and never moves. Everything around it hard-cuts, one dry tick per cut, and it ends on your name.
+
+It asks about your brand and your taste first, draws things from your world, and deals a different film every time.
+
+## Install
+
+```bash
+npx skills add SiddDevZ/hold-still
+```
+
+Or copy `skills/hold-still` into `~/.claude/skills/`.
+
+You need Node 20 or newer, Google Chrome and ffmpeg. The agent installs one small package (`playwright-core`) the first time.
+
+## Use
+
+> make a hold still film for my product, here's the site and the logo
+
+It will ask a few questions in one go, build a set of pictures and scenes that are only yours, show you two or three different deals, and render the one you pick to mp4 with sound.
+
+After that, just talk: "shot 7 is boring", "less busy at the start", "another one but louder", "now a vertical one".
+
+## What changes every time
+
+- **colours**: only yours, yours plus one spark, a riot, or mostly ink
+- **print**: ordered dots, halftone, engraved lines, pixels, stencil, flat
+- **shape**, **rhythm**, **ending**, **sound** (seven ticks, all made from scratch, no samples)
+- **which scenes**: 52 stock scenes and 4 endings, plus the ones it writes for your brand
+
+`--seed` brings any film back exactly.
+
+## Demo
+
+`demo/film.mp4` was made with this skill, for a surf forecast that does not exist. Everything used to build it is in the same folder.
+
+![every shot in the demo](demo/sheet.jpg)
+
+## By hand
+
+```bash
+node skills/hold-still/scripts/film.mjs
+```
+
+prints every command.
+
+MIT

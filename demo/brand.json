@@ -1,0 +1,120 @@
+{
+ "name": "tidewell",
+ "mark": {
+  "file": "mark.svg"
+ },
+ "colors": {
+  "main": "#0b7a75",
+  "accents": [
+   "#ff6b4a"
+  ]
+ },
+ "fonts": {
+  "display": {
+   "family": "Bricolage Grotesque",
+   "file": "fonts/bricolage-grotesque-700.woff2",
+   "weight": 700,
+   "range": "700"
+  },
+  "mono": {
+   "family": "DM Mono",
+   "file": "fonts/dm-mono-500.woff2",
+   "weight": 500,
+   "range": "500"
+  }
+ },
+ "url": "tidewell.co",
+ "tagline": [
+  "know the water",
+  "before you drive."
+ ],
+ "lines": [
+  "the tide does not check your calendar.",
+  "leave at six. surf by seven.",
+  "one number for every beach."
+ ],
+ "words": [
+  {
+   "word": "tides",
+   "thing": "buoy"
+  },
+  {
+   "word": "swell",
+   "thing": "board"
+  },
+  {
+   "word": "wind",
+   "thing": "buoy"
+  },
+  {
+   "word": "shells",
+   "thing": "shell"
+  },
+  {
+   "word": "parking",
+   "thing": "van"
+  },
+  {"word":"rips","thing":"board"}
+ ],
+ "list": [
+  [
+   "Low tide",
+   "6:12 this morning"
+  ],
+  [
+   "Swell",
+   "1.4 m from the west"
+  ],
+  [
+   "Wind",
+   "Light, offshore"
+  ],
+  [
+   "Water",
+   "14 degrees"
+  ]
+ ],
+ "chat": [
+  {
+   "from": "you",
+   "text": "Is Sunday worth the drive?"
+  },
+  {
+   "from": "us",
+   "text": "Yes. Low tide at 6:12 and light wind."
+  },
+  {
+   "from": "you",
+   "text": "Wake me at five."
+  }
+ ],
+ "world": [
+  {
+   "name": "buoy",
+   "file": "art/buoy.svg"
+  },
+  {
+   "name": "board",
+   "file": "art/board.svg"
+  },
+  {
+   "name": "shell",
+   "file": "art/shell.svg"
+  },
+  {
+   "name": "coast",
+   "file": "art/coast.svg",
+   "kind": "scene"
+  },
+  {
+   "name": "van",
+   "file": "art/van.svg"
+  }
+ ],
+ "dials": {
+  "loud": 0.7,
+  "play": 0.5,
+  "clean": 0.6,
+  "hand": 0.6
+ }
+}
