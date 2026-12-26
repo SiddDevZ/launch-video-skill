@@ -20,14 +20,17 @@ You need Node 20 or newer, Google Chrome and ffmpeg. The agent installs one smal
 
 It will ask a few questions in one go, build a set of pictures and scenes that are only yours, show you two or three different deals, and render the one you pick to mp4 with sound.
 
-After that, just talk: "shot 7 is boring", "less busy at the start", "another one but louder", "now a vertical one".
+After that, just talk: "shot 7 is boring", "less busy at the start", "another one but louder", "now a vertical one", "put this song under it".
+
+It also comes with a [taste guide](skills/launch-video/references/taste.md): colour, type, pictures, rhythm, sound, and how to tell a good film from a cheap one.
 
 ## What changes every time
 
 - **colours**: only yours, yours plus one spark, a riot, or mostly ink
 - **print**: ordered dots, halftone, engraved lines, pixels, stencil, flat
 - **shape**, **rhythm**, **ending**, **sound** (seven ticks, all made from scratch, no samples)
-- **which scenes**: 52 stock scenes and 4 endings, plus the ones it writes for your brand
+- **which scenes**: 64 stock scenes and 4 endings, plus the ones it writes for your brand
+- **look**: start from `seedpacket`, `timetable`, `flyer`, `toybox`, `broadsheet`, `fieldguide`, `arcade` or `matchbox`, or from nothing
 
 `--seed` brings any film back exactly.
 

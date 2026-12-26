@@ -27,6 +27,7 @@ Only `name`, `mark.file` and `colors.main` are required. Anything left empty mea
 - **list**: rows for interface scenes, a title and a small second line. **chat**: two or three short messages, `from` is `you` or `us`. Leave either out if the product has no such screen.
 - **ask**: the line typed into the input scene, if the shortest of `lines` is wrong for it.
 - **world**: `kind: "scene"` for a full picture that fills the frame; leave it off for an object on a clear background. `print` locks one treatment (`raw` leaves a photo untouched).
+- **look**: a named starting point, see `FILM looks`. Your own `fix` wins over it.
 - **fix**: hold any part of the hand still: `stance` house, spark, riot, ink; `shape` round, square, soft, pill, slab, star; `rhythm` unwind, bursts, march, breath; `ending` end-type, end-under, end-scramble, end-flip; `tick` click, wood, key, shutter, pop, glass, relay; `prints` two of bayer, halftone, lines, pixel, stencil, flat; `endGround` a hex. The same names work as flags on `deal`.
 
 `film.json` is the dealt film: shots with a scene, length, ground and seed. It is safe to edit by hand (keep `from` and `len` adding up). `"mark": "light" | "dark" | "outline" | "own"` on a shot forces the mark's look.

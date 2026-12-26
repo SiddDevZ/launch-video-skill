@@ -16,6 +16,7 @@ html,body{margin:0;background:#000;overflow:hidden}
 <script type="module">
 import { run } from './core.js';
 import './scenes.js';
+import './scenes2.js';
 const own = await (await fetch('own/index.json')).json().catch(() => []);
 for (const f of own) await import('./own/' + f + '?' + Date.now());
 try { await run(); } catch (e) { window.failed = String(e.message || e); document.body.insertAdjacentHTML('beforeend', '<pre style="color:#f66;padding:20px">' + window.failed + '</pre>'); throw e; }

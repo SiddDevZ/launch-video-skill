@@ -3,3 +3,5 @@ node_modules
 .env*
 .hands.json
 dist
+demo/out
+options

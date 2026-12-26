@@ -1,6 +1,6 @@
 // the dealer: turns brand.json into film.json. every film draws a different hand, and the dials lean the draw.
 import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-import * as C from '../engine/color.js'; import { SCENES, rng, clamp } from '../engine/core.js'; import '../engine/scenes.js';
+import * as C from '../engine/color.js'; import { SCENES, rng, clamp } from '../engine/core.js'; import '../engine/scenes.js'; import '../engine/scenes2.js';
 
 export const FORMATS = { wide: [1920, 1080], square: [1080, 1080], tall: [1080, 1920], feed: [1080, 1350] };
 const DECK = {
@@ -12,6 +12,17 @@ const DECK = {
   ending: { 'end-type': () => 1.2, 'end-under': () => 0.9, 'end-scramble': () => 0.8, 'end-flip': (d) => 0.4 + d.loud * 0.6 },
   tick: { click: () => 1, wood: (d) => 0.6 + d.hand * 0.6, key: () => 0.9, shutter: () => 0.7, pop: (d) => d.play, glass: (d) => 1 - d.loud * 0.6, relay: (d) => 1 - d.hand * 0.6 },
   opener: { any: () => 1 },
+};
+// named starting points: a lean on the dials, some choices held, some scenes favoured
+export const LOOKS = {
+  seedpacket: { say: 'old print, warm, by hand', dials: { hand: 0.95, play: 0.5, loud: 0.4, clean: 0.6 }, fix: { stance: 'house', prints: ['halftone', 'stencil'], tick: 'wood' }, like: ['flowers', 'cut-paper', 'stamp', 'envelope', 'knit', 'landscape', 'crayon'], avoid: ['glyph', 'window'] },
+  timetable: { say: 'exact, calm, engineered', dials: { hand: 0.05, play: 0.1, loud: 0.3, clean: 0.95 }, fix: { stance: 'ink', shape: 'square', prints: ['lines', 'flat'], tick: 'glass', rhythm: 'march' }, like: ['departures', 'dial', 'month', 'list', 'icon', 'rows', 'contours'], avoid: ['crayon', 'flowers', 'cut-paper', 'knit'] },
+  flyer: { say: 'loud, late, photocopied', dials: { hand: 0.7, play: 0.8, loud: 1, clean: 0.1 }, fix: { stance: 'riot', prints: ['halftone', 'bayer'], rhythm: 'bursts' }, like: ['wall', 'warp', 'rays', 'giant', 'letters', 'eye', 'dots-burst', 'record'], avoid: [] },
+  toybox: { say: 'friendly, chunky, bright', dials: { hand: 0.5, play: 1, loud: 0.8, clean: 0.5 }, fix: { stance: 'riot', prints: ['pixel', 'flat'], tick: 'pop' }, like: ['stickers', 'quilt', 'card', 'bars', 'scatter', 'orbit', 'keys', 'flowers'], avoid: ['contours'] },
+  broadsheet: { say: 'big type, few colours, sure of itself', dials: { hand: 0.3, play: 0.15, loud: 0.6, clean: 0.8 }, fix: { stance: 'ink', prints: ['halftone', 'lines'], shape: 'slab', tick: 'key' }, like: ['front-page', 'giant', 'initials', 'wall', 'letters', 'round-text', 'polaroid'], avoid: ['crayon', 'stickers', 'flowers'] },
+  fieldguide: { say: 'curious, drawn, scientific', dials: { hand: 0.6, play: 0.3, loud: 0.3, clean: 0.7 }, fix: { stance: 'house', prints: ['lines', 'bayer'], shape: 'round' }, like: ['contours', 'ridges', 'fan', 'pin', 'finder', 'landscape', 'halo-ball', 'thing'], avoid: ['keys', 'warp'] },
+  arcade: { say: 'pixels and characters', dials: { hand: 0.2, play: 0.95, loud: 0.8, clean: 0.4 }, fix: { stance: 'riot', prints: ['pixel', 'bayer'], shape: 'square', tick: 'relay' }, like: ['glyph-mark', 'glyph-wave', 'glyph-view', 'dither-sweep', 'dither-clouds', 'tower', 'keys', 'stickers'], avoid: ['cut-paper'] },
+  matchbox: { say: 'small labels, two inks, odd charm', dials: { hand: 0.8, play: 0.6, loud: 0.6, clean: 0.6 }, fix: { stance: 'spark', prints: ['stencil', 'halftone'], tick: 'wood' }, like: ['rays', 'eye', 'card', 'stamp', 'sign', 'round-text', 'record', 'envelope', 'ticket'], avoid: ['glyph', 'surface'] },
 };
 const wpick = (r, table, d, not) => { const e = Object.entries(table).map(([k, f]) => [k, Math.max(0.05, f(d)) * (k === not ? 0.12 : 1)]), s = e.reduce((a, b) => a + b[1], 0); let v = r() * s; for (const [k, w] of e) if ((v -= w) <= 0) return k; return e[0][0]; };
 
@@ -36,7 +47,7 @@ export async function loadOwn(dir) { const p = path.join(dir, 'own'); const file
 
 const GROUND = (P, stance) => ({ colour: P.colours, dark: [P.dark], light: [P.light, ...(stance === 'ink' ? ['#ffffff'] : [])] });
 export async function deal(dir, o = {}) {
-  const b = JSON.parse(fs.readFileSync(path.join(dir, 'brand.json'))), own = await loadOwn(dir), seed = o.seed != null ? +o.seed : Math.floor(Math.random() * 1e6), r = rng(seed * 7919 + 13), d = { loud: 0.5, play: 0.5, clean: 0.5, hand: 0.5, ...b.dials };
+  const b = JSON.parse(fs.readFileSync(path.join(dir, 'brand.json'))), lk = LOOKS[o.look ?? b.look]; if ((o.look ?? b.look) && !lk) throw new Error(`no look called ${o.look ?? b.look}. there is ${Object.keys(LOOKS).join(', ')}`); if (lk) { b.dials = { ...b.dials, ...lk.dials }; b.fix = { ...lk.fix, ...b.fix }; b.avoid = [...(b.avoid ?? []), ...lk.avoid]; } const own = await loadOwn(dir), seed = o.seed != null ? +o.seed : Math.floor(Math.random() * 1e6), r = rng(seed * 7919 + 13), d = { loud: 0.5, play: 0.5, clean: 0.5, hand: 0.5, ...b.dials };
   const histP = path.join(dir, '.hands.json'), hist = fs.existsSync(histP) ? JSON.parse(fs.readFileSync(histP)) : [], prev = o.seed != null ? {} : hist.at(-1) ?? {}, hand = {};
   for (const k of ['stance', 'shape', 'glyphs', 'rhythm', 'ending', 'tick']) hand[k] = o[k] ?? b.fix?.[k] ?? wpick(r, DECK[k], d, prev[k]);
   const p1 = wpick(r, DECK.print, d, prev.prints?.[0]); hand.prints = o.prints ? o.prints.split(',') : b.fix?.prints ?? [p1, wpick(r, Object.fromEntries(Object.entries(DECK.print).filter(([k]) => k !== p1)), d)];
@@ -56,7 +67,7 @@ export async function deal(dir, o = {}) {
     if (want[i]) s = SCENES[want[i]];
     else {
       const c = pool.filter((q) => q.name !== 'word' && q.fam !== 'own' && !used[q.name] && q.read <= len && q.fam !== pp?.fam && !Object.values(want).includes(q.name) && SCENES[want[i + 1]]?.fam !== q.fam && (fam[q.fam] ?? 0) < (limit[q.fam] ?? 9) && !(q.busy >= 2 && (pp?.busy >= 2 || (i < 5 && q.busy > (d.clean > 0.35 ? 1 : 2)))) && !(q.busy === 3 && d.clean > 0.75));
-      const wt = (q) => { let w = 1; if (q.print) w *= hand.prints.includes(q.print) ? 2.2 : ['type', 'hand'].includes(q.print) ? 1 : 0.7; for (const [k, v] of Object.entries(q.dials ?? {})) w *= clamp(0.25 + v * d[k] * 1.5, 0.1, 2); w *= [1 + d.clean * 0.4, 1, 1.2 - d.clean * 0.7, 1.1 - d.clean][q.busy]; w *= 1 / (1 + (fam[q.fam] ?? 0) * 0.6); if (q.read >= 8 && len >= 8) w *= 2.2; if (q.read < 5 && len > 9) w *= 0.2; if ((q.needs ?? []).some((z) => ['world', 'views', 'things3'].includes(z))) w *= 1.8; return Math.max(0.02, w); };
+      const wt = (q) => { let w = 1; if (q.print) w *= hand.prints.includes(q.print) ? 2.2 : ['type', 'hand'].includes(q.print) ? 1 : 0.7; for (const [k, v] of Object.entries(q.dials ?? {})) w *= clamp(0.25 + v * d[k] * 1.5, 0.1, 2); w *= [1 + d.clean * 0.4, 1, 1.2 - d.clean * 0.7, 1.1 - d.clean][q.busy]; w *= 1 / (1 + (fam[q.fam] ?? 0) * 0.6); if (q.read >= 8 && len >= 8) w *= 2.2; if (q.read < 5 && len > 9) w *= 0.2; if ((q.needs ?? []).some((z) => ['world', 'views', 'things3'].includes(z))) w *= 1.8; if (lk?.like.includes(q.name)) w *= 5; return Math.max(0.02, w); };
       const l = c.length ? c : pool.filter((q) => !['word', ...Object.values(want)].includes(q.name) && q.read <= len && q.name !== pv?.scene && q.fam !== pp?.fam); s = SCENES[wpick(r, Object.fromEntries(l.map((q) => [q.name, () => wt(q)])), d)];
     }
     used[s.name] = 1; fam[s.fam] = (fam[s.fam] ?? 0) + 1;
@@ -65,7 +76,7 @@ export async function deal(dir, o = {}) {
     const sh = { scene: s.name, from, len, hex: g, seed: r.int(1, 99999), pick: s.name === 'word' ? wordN++ : r.int(0, 50) }; shots.push(sh); recent.push(g); lastG = g; from += len; last[s.fam] = i;
   }
   const from = frames - endLen, eg = [P.dark, P.light, P.main].filter((h) => C.apart(h, lastG) > 0.14); shots.push({ scene: hand.ending, from, len: endLen, hex: b.fix?.endGround ?? (eg.includes(P.dark) && r() < 0.55 ? P.dark : r.pick(eg)), seed: r.int(1, 99999), pick: 0 });
-  const F = { seed, W, H, frames, hand, palette: P, shots }; fs.writeFileSync(path.join(dir, 'film.json'), JSON.stringify(F, null, 1)); hist.push({ seed, ...hand }); fs.writeFileSync(histP, JSON.stringify(hist.slice(-20))); return F;
+  const F = { seed, ...(lk ? { look: o.look ?? b.look } : {}), W, H, frames, hand, palette: P, shots }; fs.writeFileSync(path.join(dir, 'film.json'), JSON.stringify(F, null, 1)); hist.push({ seed, ...hand }); fs.writeFileSync(histP, JSON.stringify(hist.slice(-20))); return F;
 }
 export async function swap(dir, i, to, o = {}) {
   await loadOwn(dir); const p = path.join(dir, 'film.json'), F = JSON.parse(fs.readFileSync(p)), b = JSON.parse(fs.readFileSync(path.join(dir, 'brand.json'))), r = rng(Math.floor(Math.random() * 1e9)), sh = F.shots[i - 1]; if (!sh) throw new Error(`there is no shot ${i}`);

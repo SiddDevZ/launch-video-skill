@@ -144,7 +144,7 @@ scene('word', { fam: 'word', read: 4, busy: 1, needs: ['words'], words: 1 }, (S,
   const w = o.word ?? S.B.words[S.shot.pick % S.B.words.length], s = typeof w === 'string' ? w : w.word, t = (typeof w === 'object' && w.thing) || o.thing; const under = S.H > S.W;
   if (!S.things.length) { S.svg([0, 1, 2].map((k) => unit(S.hand.shape, S.W * (under ? 0.5 : 0.17), S.H * (under ? 0.17 : 0.5), (430 - k * 130) * S.u, [S.P.deep, S.P.lift, S.g][k], 12)).join('')); S.side(s); return; }
   S.side(s);
-  const th = S.thing(t), tall = S.H > S.W, ar = th.img.naturalWidth / th.img.naturalHeight, wd = tall ? S.W * 0.8 : Math.min(S.W * 0.44, S.H * 0.98 * ar), c = S.place(th, wd, tall ? S.W * 0.42 : S.W * 0.2, tall ? S.H * 0.18 : S.H * S.r.range(0.44, 0.58), { turn: S.r.range(-9, 9) }); const b = c.style.transform; S.go(c, S.r.sign() * 46, S.r.range(-30, 30), b);
+  const th = S.thing(t), tall = S.H > S.W, ar = th.img.naturalWidth / th.img.naturalHeight, wd = tall ? Math.min(S.W * 0.8, S.H * 0.36 * ar) : Math.min(S.W * 0.44, S.H * 0.98 * ar), c = S.place(th, wd, tall ? S.W * 0.42 : S.W * 0.2, tall ? S.H * 0.22 : S.H * S.r.range(0.44, 0.58), { turn: S.r.range(-9, 9) }); const b = c.style.transform; S.go(c, S.r.sign() * 46, S.r.range(-30, 30), b);
 });
 scene('giant', { fam: 'type', read: 2, busy: 2 }, (S) => {
   const sz = S.H * S.r.range(0.34, 0.46), n = name(S), one = S.measure(n + '  ', sz, { ls: -0.03 }).w, s = Array(Math.ceil(S.W / one) + 3).fill(n).join('  '), mk = (base, sg) => { const L = S.layer(); S.into = L; S.text(s, { x: -one * 1.3, base, size: sz, ls: -0.03, quiet: 1, color: S.fg }); S.into = null; S.go(L, sg * 420, 0); }, d = S.r.sign(), cap = S.measure('H', sz).a;

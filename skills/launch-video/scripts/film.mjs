@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // launch video: node film.mjs <command> <project folder>
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import os from 'node:os'; import { spawn, execSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
-import { deal, swap, loadOwn, has, FORMATS } from './deal.mjs'; import { ticks } from './sound.mjs'; import { SCENES } from '../engine/core.js'; import * as C from '../engine/color.js';
+import { deal, swap, loadOwn, has, FORMATS, LOOKS } from './deal.mjs'; import { ticks } from './sound.mjs'; import { SCENES } from '../engine/core.js'; import * as C from '../engine/color.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ENGINE = path.join(HERE, '../engine'), [cmd, dirArg, ...rest] = process.argv.slice(2), dir = path.resolve(dirArg ?? '.'), opt = {}, pos = [];
 for (let i = 0; i < rest.length; i++) rest[i].startsWith('--') ? (opt[rest[i].slice(2)] = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[++i] : true) : pos.push(rest[i]);
-const die = (m) => { console.error(m); process.exit(1); }, J = (f) => JSON.parse(fs.readFileSync(path.join(dir, f)));
+const die = (m) => { console.error(m); process.exit(1); }, raw = (f) => JSON.parse(fs.readFileSync(path.join(dir, f)));
+// --as tall shows the same film in another shape, --film options/2.json reads another deal
+const J = (f) => { if (f !== 'film.json') return raw(f); const F = raw(opt.film ?? f); if (opt.as) { if (!FORMATS[opt.as]) die('formats: ' + Object.keys(FORMATS).join(', ')); [F.W, F.H] = FORMATS[opt.as]; } return F; };
 
 async function playwright() {
   for (const base of [dir, HERE, process.cwd()]) for (const n of ['playwright-core', 'playwright']) try { const m = await import(pathToFileURL(createRequire(path.join(base, 'x.js')).resolve(n)).href); return m.chromium ?? m.default.chromium; } catch {}
@@ -13,9 +15,9 @@ async function playwright() {
 async function browser() { const c = await playwright(), args = ['--use-mock-keychain', '--password-store=basic', '--force-color-profile=srgb', '--hide-scrollbars']; for (const o of [{ channel: 'chrome' }, {}, { channel: 'msedge' }]) try { return await c.launch({ headless: true, args, ...o }); } catch {} die('no Chrome found. install Google Chrome, or run: npx playwright-core install chromium'); }
 const TYPES = { html: 'text/html', js: 'text/javascript', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', wav: 'audio/wav' };
 // brand files come from the project, the engine from the skill
-const serve = (port = 0) => new Promise((ok) => { const s = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'; for (const root of [dir, ENGINE]) { const f = path.resolve(root, u); if (f.startsWith(path.resolve(root) + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) { a.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store' }); return a.end(fs.readFileSync(f)); } } a.writeHead(404); a.end(); }); s.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); });
+const serve = (port = 0) => new Promise((ok) => { const s = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'; if (u === 'film.json') { a.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return a.end(JSON.stringify(J('film.json'))); } for (const root of [dir, ENGINE]) { const f = path.resolve(root, u); if (f.startsWith(path.resolve(root) + path.sep) && fs.existsSync(f) && fs.statSync(f).isFile()) { a.writeHead(200, { 'content-type': TYPES[path.extname(f).slice(1).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store' }); return a.end(fs.readFileSync(f)); } } a.writeHead(404); a.end(); }); s.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); });
 async function page(b, url, F) { const p = await b.newPage({ viewport: { width: F.W, height: F.H }, deviceScaleFactor: 1 }); p.on('pageerror', (e) => console.error('page:', e.message)); await p.goto(url + 'index.html?still=1'); await p.waitForFunction('window.ready || window.failed', null, { timeout: 90000 }); const e = await p.evaluate('window.failed'); if (e) die('film could not be built\n' + e); return p; }
-const describe = (F) => `seed ${F.seed}  ${F.W}x${F.H}  ${(F.frames / 30).toFixed(1)} s  ${F.shots.length} shots\nhand  ${Object.entries(F.hand).map(([k, v]) => `${k}: ${v}`).join('  |  ')}\n` + F.shots.map((s, i) => `${String(i + 1).padStart(2)}  ${s.scene.padEnd(14)} ${String(s.len).padStart(2)}f  ${s.hex}`).join('\n');
+const describe = (F) => `seed ${F.seed}${F.look ? '  look ' + F.look : ''}  ${F.W}x${F.H}  ${(F.frames / 30).toFixed(1)} s  ${F.shots.length} shots\nhand  ${Object.entries(F.hand).map(([k, v]) => `${k}: ${v}`).join('  |  ')}\n` + F.shots.map((s, i) => `${String(i + 1).padStart(2)}  ${s.scene.padEnd(14)} ${String(s.len).padStart(2)}f  ${s.hex}`).join('\n');
 const frameOf = (s) => (SCENES[s.scene]?.fam === 'end' ? s.from + s.len - 2 : s.from + Math.floor(s.len * 0.62));
 
 async function font(slot, family, weight = 600) { // a google font, saved into the project
@@ -42,7 +44,7 @@ async function check() {
 async function render() {
   try { execSync('ffmpeg -version', { stdio: 'ignore' }); } catch { die('ffmpeg is not installed (mac: brew install ffmpeg)'); }
   const F = J('film.json'), fps = +(opt.fps ?? 60), n = Math.round((F.frames / 30) * fps), out = path.resolve(dir, opt.out ?? 'out/film.mp4'), wav = path.join(dir, 'out/ticks.wav'); fs.mkdirSync(path.join(dir, 'out'), { recursive: true }); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(wav, ticks(F)); const s = await serve(), b = await browser(), k = Math.min(6, Math.max(2, os.cpus().length >> 1)), pages = await Promise.all(Array.from({ length: k }, () => page(b, s.url, F))), t0 = Date.now();
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(opt.crf ?? 14), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-t', String(F.frames / 30), out], { stdio: ['pipe', 'inherit', 'inherit'] }), done = new Promise((r, j) => ff.on('close', (c) => (c ? j(new Error('ffmpeg failed')) : r())));
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-i', wav, ...(opt.music ? ['-ss', String(opt.from ?? 0), '-i', path.resolve(opt.music), '-filter_complex', `[2:a]aresample=48000,volume=${opt.level ?? -14}dB,afade=t=in:d=0.05,afade=t=out:st=${F.frames / 30 - 0.7}:d=0.7[m];[1:a][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9:level=false[a]`, '-map', '0:v', '-map', '[a]'] : ['-map', '0:v', '-map', '1:a']), '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(opt.crf ?? 14), '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-t', String(F.frames / 30), out], { stdio: ['pipe', 'inherit', 'inherit'] }), done = new Promise((r, j) => ff.on('close', (c) => (c ? j(new Error('ffmpeg failed')) : r())));
   const buf = new Map(); let next = 0, w = 0; const flush = () => { while (buf.has(w)) { ff.stdin.write(buf.get(w)); buf.delete(w++); } }; await Promise.all(pages.map(async (p) => { while (next < n) { const i = next++; await p.evaluate((t) => window.render(t), (i + 0.02) / fps); buf.set(i, await p.screenshot({ type: 'jpeg', quality: 100 })); flush(); } })); ff.stdin.end(); await done; await b.close(); s.close(); console.log(`${out}\n${n} frames at ${fps} fps in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 const cmds = {
@@ -50,6 +52,11 @@ const cmds = {
   async font() { await font(pos[0], pos[1], pos[2]); },
   async scenes() { const B = fs.existsSync(path.join(dir, 'brand.json')) ? J('brand.json') : {}; await loadOwn(dir); for (const s of Object.values(SCENES)) { const miss = (s.needs ?? []).filter((q) => !has(B, q)); console.log(`${s.name.padEnd(15)}${s.fam.padEnd(10)}${String(s.read).padStart(2)}f  busy ${s.busy}${miss.length ? '   needs ' + miss.join(', ') : ''}`); } },
   async deal() { console.log(describe(await deal(dir, opt))); }, async show() { console.log(describe(J('film.json'))); },
+  async looks() { for (const [k, v] of Object.entries(LOOKS)) console.log(`${k.padEnd(12)}${v.say}`); },
+  // several real choices at once: each gets its own look or hand, its own sheet and a saved deal
+  async options() { const n = +(pos[0] ?? 3), names = opt.looks ? opt.looks.split(',') : []; fs.mkdirSync(path.join(dir, 'options'), { recursive: true }); for (let i = 1; i <= n; i++) { const F = await deal(dir, { ...opt, look: names[i - 1] ?? opt.look }); fs.copyFileSync(path.join(dir, 'film.json'), path.join(dir, `options/${i}.json`)); await sheet(`options/${i}.jpg`); console.log(`option ${i}: ${describe(F).split('\n').slice(0, 2).join('  ')}\n`); } console.log('keep one with: pick <folder> <number>'); },
+  async pick() { fs.copyFileSync(path.join(dir, `options/${pos[0]}.json`), path.join(dir, 'film.json')); console.log(`option ${pos[0]} is now the film`); },
+  async gif() { const f = path.resolve(dir, opt.in ?? 'out/film.mp4'), o = f.replace(/\.\w+$/, '.gif'); execSync(`ffmpeg -v error -y -i "${f}" -filter_complex "fps=${+(opt.fps ?? 15)},scale=${+(opt.width ?? 640)}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none" "${o}"`); console.log(`${o}  ${(fs.statSync(o).size / 1e6).toFixed(1)} MB`); },
   async swap() { const n = pos[0]; const s = await swap(dir, +n, pos[1], opt); console.log(`shot ${n} is now ${s.scene} on ${s.hex}`); },
   async sheet() { await loadOwn(dir); await sheet(opt.out); }, async check() { await loadOwn(dir); await check(); }, async render() { await loadOwn(dir); await render(); },
   async frame() { await loadOwn(dir); const F = J('film.json'), n = +pos[0], sh = F.shots[n - 1], b = await browser(), s = await serve(), p = await page(b, s.url, F); await p.evaluate((t) => window.render(t), (frameOf(sh) + 0.02) / 30); const f = path.join(dir, `out/shot-${n}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); await b.close(); s.close(); console.log(f); },
@@ -58,11 +65,14 @@ const cmds = {
 if (!cmds[cmd]) die(`usage: node film.mjs <command> <folder>
   new      start a film folder
   font     <display|text|mono> "Family" <weight>   save a google font into it
-  deal     [--seed n --format ${Object.keys(FORMATS).join('|')} --seconds 7 --stance --shape --rhythm --ending --tick --prints a,b]
+  deal     [--look name --seed n --format ${Object.keys(FORMATS).join('|')} --seconds 7 --stance --shape --rhythm --ending --tick --prints a,b]
+  looks    list the named looks      options [3] [--looks a,b,c]   several deals side by side      pick <n>   keep one
   show     print the current deal
   scenes   list every scene and what it still needs
   swap     <shot> [scene] [--ground main|dark|light|#hex]   change one shot, leave the rest
   sheet    one still per shot      frame <shot>   one full-size still
   check    mark legible, cuts land, words readable
-  play     watch it in the browser      render   [--fps 60 --out file.mp4]`);
+  play     watch it in the browser      gif   [--width 640]
+  render   [--fps 60 --out file.mp4 --music song.mp3 --from 12 --level -14]
+  sheet, check, frame, play and render also take --as tall|square|feed|wide: same film, other shape`);
 await cmds[cmd]();

@@ -110,7 +110,7 @@ function studio(host, shot, F, B, M, WORLD) {
   S.P = { ...P, g, fg, paper: P.light, ink: P.dark, others: others.length ? others : [P.main], deep: C.lch(g)[0] > 0.3 ? C.deepen(g, 0.16) : C.shift(g, 0.12), lift: C.shift(g, C.lch(g)[0] < 0.86 ? 0.13 : -0.1, 0.8), colours: P.all.filter((c) => C.lch(c)[1] > 0.05) };
   if (!S.P.colours.length) S.P.colours = [P.main];
   // three inks for a picture on this ground, dark to light
-  S.inks = () => (C.lum(g) > 0.6 ? [P.dark, r.pick(S.P.colours), C.mix(g, '#ffffff', 0.6)] : C.lum(g) < 0.05 ? [C.shift(P.main, -0.12), P.main, '#ffffff'] : [C.deepen(g, 0.22), C.shift(g, 0.16, 0.6), '#ffffff']);
+  S.inks = () => (C.lum(g) > 0.6 ? ((c) => [P.dark, c, C.mix(c, '#ffffff', 0.66)])(r.pick(S.P.colours.filter((c) => C.apart(c, g) > 0.2).concat(P.main))) : C.lum(g) < 0.05 ? [C.shift(P.main, -0.12), P.main, '#ffffff'] : [C.deepen(g, 0.22), C.shift(g, 0.16, 0.6), '#ffffff']);
   // motion: fn(t seconds, k whole 30 fps frames, p 0..1) since this scene cut in
   S.on = (fn) => life.push(fn);
   S.go = (node, vx, vy, base = '') => S.on((t) => { node.style.transform = `translate(${(vx * u * t).toFixed(2)}px, ${(vy * u * t).toFixed(2)}px) ${base}`; });
